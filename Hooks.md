@@ -259,6 +259,35 @@ add_filter( 'tsmap_sitemap_urls', function( $urls ) {
 }, 10, 1 );
 ```
 
+### tsmap_posts_sitemap_query_args
+
+**[New in 2.4.0]** Filters the WP_Query arguments for posts sitemap.
+
+#### Parameters
+
+- `$args` (array) - WP_Query arguments array
+
+#### Return
+
+- (array) Filtered query arguments
+
+#### Example
+
+```php
+// Exclude posts from specific categories
+add_filter( 'tsmap_posts_sitemap_query_args', function( $args ) {
+    $args['tax_query'] = [
+        [
+            'taxonomy' => 'category',
+            'field'    => 'slug',
+            'terms'    => ['gravure', 'idol', 'otonano-entame'],
+            'operator' => 'NOT IN',
+        ],
+    ];
+    return $args;
+}, 10, 1 );
+```
+
 ### tsmap_sitemap_results
 
 Filters the database results for sitemap entries.
@@ -284,6 +313,32 @@ add_filter( 'tsmap_sitemap_results', function( $results, $type, $target_name, $y
         return ! in_array( $post->ID, [1, 2, 3] );
     });
 }, 10, 5 );
+```
+
+### tsmap_taxonomy_sitemap_results
+
+**[New in 2.4.0]** Filters the taxonomy results for sitemap entries.
+
+#### Parameters
+
+- `$results` (object[]) - Array of term objects from database query
+- `$type` (string) - Sitemap type (e.g., 'map')
+- `$target_name` (string) - Target name (e.g., 'taxonomy')
+
+#### Return
+
+- (array) Filtered results
+
+#### Example
+
+```php
+// Exclude specific terms from taxonomy sitemap
+add_filter( 'tsmap_taxonomy_sitemap_results', function( $results, $type, $target_name ) {
+    return array_values( array_filter( $results, function( $term ) {
+        // Exclude gravure and its child categories
+        return ! in_array( $term->slug, ['gravure', 'idol', 'otonano-entame'] );
+    }));
+}, 10, 3 );
 ```
 
 ### tsmap_attachment_query_join
